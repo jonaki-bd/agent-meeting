@@ -150,7 +150,7 @@
         .map(function (p) {
           return {
             username: p.username, role: p.role,
-            online: now - p.lastSeenMs <= 20000,
+            online: now - p.lastSeenMs <= 90000,
             lastSeen: new Date(p.lastSeenMs).toISOString()
           };
         })
@@ -513,6 +513,12 @@
     stopPolling();
     pollTimer = window.setInterval(function () { refresh('heartbeat'); }, 5000);
   }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && session) refresh('heartbeat');
+  });
+  window.addEventListener('focus', function () {
+    if (session) refresh('heartbeat');
+  });
   function stopPolling() {
     if (pollTimer) window.clearInterval(pollTimer);
     pollTimer = null;

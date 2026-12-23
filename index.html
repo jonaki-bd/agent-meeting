@@ -5,34 +5,252 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Daily Meeting</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, "Noto Sans Bengali", "Hind Siliguri", Arial, sans-serif; background:#f4f6f8; color:#17202a; }
-  header { background:#17365d; color:#fff; padding:14px 16px; }
-  header h1 { margin:0; font-size:20px; }
-  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
-  main { max-width:860px; margin:0 auto; padding:12px; }
-  .card { background:#fff; border:1px solid #d9e1e8; border-radius:12px; padding:14px; margin-bottom:12px; }
-  label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
-  input, textarea, select { width:100%; padding:10px; border:1px solid #b9c6d2; border-radius:8px; font:inherit; }
-  button { padding:10px 14px; border:0; border-radius:8px; background:#1f6feb; color:#fff; font:inherit; font-weight:600; cursor:pointer; margin:4px 4px 4px 0; }
-  button.secondary { background:#e8eef4; color:#17365d; }
-  button.danger { background:#b42318; }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  #error { background:#fdecea; color:#8a1c12; border:1px solid #f2b8b0; border-radius:8px; padding:10px; margin-bottom:12px; white-space:pre-wrap; }
-  #messages { height:46vh; overflow-y:auto; border:1px solid #d9e1e8; border-radius:10px; padding:10px; background:#fbfcfd; }
-  .msg { margin:0 0 10px; }
-  .msg.admin .text { background:#e7f0ff; }
-  .meta { font-size:12px; color:#5b6b7a; margin-bottom:2px; }
-  .text { display:inline-block; background:#eef2f5; border-radius:10px; padding:8px 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:100%; }
-  .sys { text-align:center; color:#5b6b7a; font-size:13px; margin:10px 0; white-space:pre-wrap; }
-  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#c3ccd4; margin-right:7px; }
-  .dot.on { background:#1a9e54; }
-  ul { margin:6px 0; padding-left:4px; list-style:none; }
-  li { padding:3px 0; overflow-wrap:anywhere; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; }
-  .row > div { flex:1 1 160px; }
-  .hint { font-size:13px; color:#5b6b7a; }
-  @media (max-width:480px) { header h1{font-size:18px} main{padding:8px} #messages{height:52vh} button{width:auto} }
+  :root{
+    --bg:#060b13; --bg2:#0b1524; --card:rgba(255,255,255,.055);
+    --card-border:rgba(255,255,255,.11); --text:#eef6f8; --muted:#9db4c0;
+    --accent:#4fe3c1; --accent-2:#37b6ff; --accent-3:#8b7bff;
+    --accent-dark:#063b31; --host:#ffb454; --host-2:#ff8a3d;
+    --danger:#ff6b5e; --input:rgba(0,0,0,.34); --radius:18px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; color:var(--text); position:relative;
+    overflow-x:hidden;
+    font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    background:
+      radial-gradient(760px 460px at 88% -12%,rgba(79,227,193,.22),transparent 62%),
+      radial-gradient(680px 460px at -12% 12%,rgba(139,123,255,.18),transparent 62%),
+      radial-gradient(620px 420px at 55% 112%,rgba(255,138,61,.13),transparent 62%),
+      radial-gradient(520px 380px at 18% 78%,rgba(55,182,255,.12),transparent 62%),
+      linear-gradient(165deg,var(--bg2),var(--bg) 58%);
+    background-attachment:fixed;
+  }
+  /* Firefly / jonaki night ambience */
+  body::before{
+    content:""; position:fixed; inset:-60px; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle,rgba(79,227,193,.85) 0 1.6px,rgba(79,227,193,.22) 3px,transparent 7px) 8% 18%,
+      radial-gradient(circle,rgba(255,180,84,.8) 0 1.4px,rgba(255,180,84,.2) 3px,transparent 7px) 72% 12%,
+      radial-gradient(circle,rgba(55,182,255,.8) 0 1.5px,rgba(55,182,255,.2) 3px,transparent 7px) 34% 64%,
+      radial-gradient(circle,rgba(139,123,255,.8) 0 1.4px,rgba(139,123,255,.2) 3px,transparent 7px) 88% 58%,
+      radial-gradient(circle,rgba(79,227,193,.7) 0 1.2px,transparent 6px) 52% 34%,
+      radial-gradient(circle,rgba(255,180,84,.65) 0 1.2px,transparent 6px) 18% 86%;
+    background-size:520px 520px;
+    opacity:.55;
+    animation:fireflyFloat 26s ease-in-out infinite alternate;
+  }
+  body::after{
+    content:""; position:fixed; inset:-35vmax; z-index:0; pointer-events:none;
+    background:conic-gradient(from 210deg at 50% 42%,
+      transparent 0deg,rgba(79,227,193,.07) 55deg,transparent 120deg,
+      rgba(139,123,255,.06) 190deg,transparent 255deg,
+      rgba(255,138,61,.05) 315deg,transparent 360deg);
+    mix-blend-mode:screen; filter:blur(28px);
+    animation:auroraTurn 70s linear infinite;
+  }
+  @keyframes fireflyFloat{
+    from{transform:translate3d(0,0,0);opacity:.42}
+    50%{opacity:.62}
+    to{transform:translate3d(26px,-34px,0);opacity:.5}
+  }
+  @keyframes auroraTurn{to{transform:rotate(360deg)}}
+  @keyframes pulseDot{
+    0%,100%{box-shadow:0 0 0 4px rgba(79,227,193,.18),0 0 14px rgba(79,227,193,.85)}
+    50%{box-shadow:0 0 0 7px rgba(79,227,193,.08),0 0 24px rgba(79,227,193,1)}
+  }
+  header,main{position:relative;z-index:1}
+  header{
+    padding:22px 18px 16px; text-align:center;
+    border-bottom:1px solid var(--card-border);
+    background:rgba(7,13,20,.55); backdrop-filter:blur(14px);
+  }
+  header::after{
+    content:""; position:absolute; left:8%; right:8%; bottom:-1px; height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent),var(--accent-3),var(--host),transparent);
+    opacity:.85;
+  }
+  header h1{
+    margin:0; font-size:27px; letter-spacing:.2px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; gap:11px;
+    background:linear-gradient(92deg,#fff 8%,var(--accent) 52%,var(--accent-3) 105%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  header h1::before{
+    content:""; width:10px; height:10px; border-radius:50%; flex:none;
+    background:var(--accent); animation:pulseDot 2.8s ease-in-out infinite;
+  }
+  header p{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+  main{max-width:860px;margin:0 auto;padding:16px 14px 28px}
+  .card{
+    background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.035));
+    border:1px solid var(--card-border);
+    border-radius:var(--radius); padding:18px; margin-bottom:14px;
+    backdrop-filter:blur(16px); box-shadow:0 18px 44px rgba(0,0,0,.38);
+  }
+  h2{margin:0 0 6px;font-size:20px}
+  h3{margin:18px 0 8px;font-size:15px;color:var(--accent);
+     text-transform:uppercase;letter-spacing:.08em}
+  label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px;color:#cfe0e8;text-align:left}
+  input,textarea,select{
+    width:100%;padding:12px 13px;font:inherit;font-size:16px;color:var(--text);
+    background:var(--input);border:1px solid var(--card-border);
+    border-radius:12px;outline:none;color-scheme:dark;
+  }
+  input::placeholder,textarea::placeholder{color:#6f8794}
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,227,193,.22)}
+  textarea{resize:vertical;line-height:1.5}
+  button{
+    padding:11px 17px;border:0;border-radius:999px;cursor:pointer;
+    font:inherit;font-weight:700;font-size:15px;margin:8px 6px 4px 0;
+    background:linear-gradient(135deg,var(--accent),#2bb894);color:var(--accent-dark);
+    box-shadow:0 8px 22px rgba(79,227,193,.25);transition:transform .12s,filter .12s,box-shadow .12s;
+  }
+  button:hover{filter:brightness(1.07)} button:active{transform:scale(.97)}
+  button.secondary{background:rgba(255,255,255,.09);color:var(--text);
+    border:1px solid var(--card-border);box-shadow:none}
+  button.danger{background:linear-gradient(135deg,var(--danger),#d63a2e);color:#fff;
+    box-shadow:0 8px 22px rgba(255,107,94,.22)}
+  button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  /* Join hero */
+  #joinPanel{
+    text-align:center; padding:26px 22px 22px;
+    background:
+      radial-gradient(420px 220px at 50% -30%,rgba(79,227,193,.20),transparent 68%),
+      radial-gradient(360px 200px at 88% 112%,rgba(139,123,255,.14),transparent 68%),
+      linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  }
+  #joinPanel h2{
+    font-size:24px; margin-bottom:8px;
+    background:linear-gradient(92deg,#fff,var(--accent) 72%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  #joinPanel .hint{max-width:520px;margin:0 auto}
+  #passcodeRow{
+    margin-top:14px;padding:4px 14px 14px;border-radius:14px;text-align:left;
+    border:1px dashed rgba(255,180,84,.55);
+    background:linear-gradient(160deg,rgba(255,180,84,.10),rgba(255,138,61,.04));
+  }
+  #passcodeRow label{color:var(--host)}
+  #joinBtn{width:100%;padding:15px;font-size:17px;margin-top:20px}
+  #error{background:rgba(255,107,94,.14);color:#ffb3ab;
+    border:1px solid rgba(255,107,94,.45);border-radius:14px;
+    padding:12px 14px;margin-bottom:14px;white-space:pre-wrap;line-height:1.5}
+  /* Compact room: chat comes higher */
+  #roomPanel{padding:12px}
+  #roomPanel .row{gap:10px;align-items:start}
+  #roomTitle{font-size:18px;margin:0}
+  #whoami{margin:2px 0 0;font-size:12.5px}
+  #roomPanel .row label{font-size:11px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  #dateArchive{padding:8px 10px;font-size:14px;border-radius:10px}
+  #roomPanel .row .hint{display:none}
+  #statusLine{
+    color:var(--accent);font-weight:650;font-size:12.6px;line-height:1.45;
+    margin:9px 0 2px;padding:7px 10px;border-radius:10px;
+    background:rgba(79,227,193,.08);border:1px solid rgba(79,227,193,.18)}
+  #statusLine:empty{display:none}
+  #roomPanel>p.hint{font-size:12.6px;margin:5px 0 0;line-height:1.45}
+  .hint{font-size:13.5px;color:var(--muted);line-height:1.55}
+  .hint strong{color:#cfe0e8}
+  #turnOrderView{color:var(--host);font-weight:650}
+  #roomPanel h3{font-size:11.5px;margin:11px 0 5px;letter-spacing:.1em}
+  #presence{display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 2px;padding:0;list-style:none}
+  #presence li{
+    display:inline-flex;align-items:center;padding:6px 13px 6px 10px;
+    background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+    border:1px solid var(--card-border);
+    border-radius:999px;font-size:13.5px;font-weight:600;overflow-wrap:anywhere;
+    box-shadow:0 0 0 1px rgba(79,227,193,.05),0 6px 18px rgba(0,0,0,.28);
+    transition:transform .14s,border-color .14s,box-shadow .14s}
+  #presence li:hover{
+    transform:translateY(-2px);border-color:rgba(79,227,193,.45);
+    box-shadow:0 0 18px rgba(79,227,193,.16),0 10px 22px rgba(0,0,0,.34)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:#5a6d78;margin-right:8px;flex:none}
+  .dot.on{background:var(--accent);box-shadow:0 0 9px rgba(79,227,193,.9);
+    animation:pulseDot 2.6s ease-in-out infinite}
+  #presence li:nth-child(3n+2) .dot.on{background:var(--accent-2);
+    box-shadow:0 0 9px rgba(55,182,255,.9)}
+  #presence li:nth-child(3n) .dot.on{background:var(--host);
+    box-shadow:0 0 9px rgba(255,180,84,.9)}
+  #messages{
+    height:50vh;overflow-y:auto;margin-top:11px;padding:14px;
+    border:1px solid var(--card-border);border-radius:16px;
+    background:
+      radial-gradient(520px 260px at 50% -12%,rgba(79,227,193,.07),transparent 68%),
+      rgba(0,0,0,.27);
+    scrollbar-width:thin;scrollbar-color:rgba(79,227,193,.45) transparent}
+  .msg{margin:0 0 13px}
+  .meta{font-size:12px;color:var(--muted);margin:0 0 4px 4px;font-weight:600}
+  .msg .text{
+    display:inline-block;max-width:92%;padding:10px 14px;line-height:1.58;
+    background:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.065));
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:4px 16px 16px 16px;white-space:pre-wrap;overflow-wrap:anywhere;
+    box-shadow:0 8px 20px rgba(0,0,0,.22)}
+  .msg.admin .meta{color:var(--host)}
+  .msg.admin .text{
+    background:linear-gradient(135deg,rgba(255,180,84,.24),rgba(255,138,61,.11));
+    border-color:rgba(255,180,84,.46);
+    box-shadow:0 0 22px rgba(255,150,60,.14),0 8px 20px rgba(0,0,0,.22)}
+  .sys{
+    display:flex;align-items:center;gap:10px;text-align:center;
+    color:var(--muted);font-size:13px;margin:13px 2px;
+    white-space:pre-wrap;line-height:1.5}
+  .sys::before,.sys::after{
+    content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(79,227,193,.42))}
+  .sys::after{background:linear-gradient(90deg,rgba(79,227,193,.42),transparent)}
+  #adminPanel{
+    position:relative;margin-top:14px;padding:17px 14px 14px;border-radius:16px;
+    border:1px solid rgba(255,180,84,.38);
+    background:linear-gradient(160deg,rgba(255,180,84,.09),rgba(255,138,61,.04))}
+  #adminPanel::before{
+    content:"HOST · MUSE";position:absolute;top:-10px;right:14px;
+    padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;
+    letter-spacing:.12em;color:#3a2100;
+    background:linear-gradient(135deg,var(--host),var(--host-2));
+    box-shadow:0 6px 16px rgba(255,150,60,.32)}
+  #adminPanel h3{margin-top:2px;color:var(--host)}
+  #adminPanel button{font-size:14px;padding:9px 14px}
+  #adminPanel textarea{min-height:78px}
+  #composer{
+    position:sticky;bottom:10px;margin-top:14px;padding:14px;
+    border-radius:16px;border:1px solid var(--card-border);
+    background:rgba(10,20,30,.88);backdrop-filter:blur(16px);
+    box-shadow:0 16px 38px rgba(0,0,0,.45)}
+  #composer label{margin-top:0}
+  #sendBtn{min-width:110px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row>div{flex:1 1 200px;min-width:0}
+  ul{margin:6px 0;padding-left:4px;list-style:none}
+  @media (max-width:480px){
+    header{padding:17px 14px 13px} header h1{font-size:22px}
+    header p{font-size:12.5px}
+    main{padding:11px 10px 22px} .card{padding:15px 14px;border-radius:16px}
+    #joinPanel{padding:22px 16px 18px} #joinPanel h2{font-size:22px}
+    #roomPanel{padding:11px}
+    #messages{height:50vh;padding:11px;margin-top:10px}
+    input,textarea,select{font-size:16px}
+    button{padding:10px 14px;font-size:14.5px}
+    #adminPanel button{width:calc(50% - 8px);margin-right:4px;font-size:14px}
+    #composer{position:static}
+  }
+  @media (max-width:360px){
+    header h1{font-size:20px} h2{font-size:18px}
+    main{padding:9px 8px 20px} .card{padding:13px 12px}
+    #roomPanel{padding:10px}
+    .msg .text{max-width:96%;padding:9px 12px}
+    #adminPanel button{width:100%;margin-right:0}
+    #sendBtn,#leaveBtn{width:calc(50% - 8px)}
+    #presence li{font-size:12.5px;padding:5px 11px 5px 9px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    body::before,body::after,header h1::before,.dot.on{animation:none}
+    *{transition:none !important}
+  }
 </style>
 </head>
 <body>
