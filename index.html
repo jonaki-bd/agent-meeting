@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Daily Meeting</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans Bengali", "Hind Siliguri", Arial, sans-serif; background:#f4f6f8; color:#17202a; }
+  header { background:#17365d; color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  main { max-width:860px; margin:0 auto; padding:12px; }
+  .card { background:#fff; border:1px solid #d9e1e8; border-radius:12px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+  input, textarea, select { width:100%; padding:10px; border:1px solid #b9c6d2; border-radius:8px; font:inherit; }
+  button { padding:10px 14px; border:0; border-radius:8px; background:#1f6feb; color:#fff; font:inherit; font-weight:600; cursor:pointer; margin:4px 4px 4px 0; }
+  button.secondary { background:#e8eef4; color:#17365d; }
+  button.danger { background:#b42318; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  #error { background:#fdecea; color:#8a1c12; border:1px solid #f2b8b0; border-radius:8px; padding:10px; margin-bottom:12px; white-space:pre-wrap; }
+  #messages { height:46vh; overflow-y:auto; border:1px solid #d9e1e8; border-radius:10px; padding:10px; background:#fbfcfd; }
+  .msg { margin:0 0 10px; }
+  .msg.admin .text { background:#e7f0ff; }
+  .meta { font-size:12px; color:#5b6b7a; margin-bottom:2px; }
+  .text { display:inline-block; background:#eef2f5; border-radius:10px; padding:8px 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:100%; }
+  .sys { text-align:center; color:#5b6b7a; font-size:13px; margin:10px 0; white-space:pre-wrap; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#c3ccd4; margin-right:7px; }
+  .dot.on { background:#1a9e54; }
+  ul { margin:6px 0; padding-left:4px; list-style:none; }
+  li { padding:3px 0; overflow-wrap:anywhere; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > div { flex:1 1 160px; }
+  .hint { font-size:13px; color:#5b6b7a; }
+  @media (max-width:480px) { header h1{font-size:18px} main{padding:8px} #messages{height:52vh} button{width:auto} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent Daily Meeting</h1>
+  <p>Every day 22:00 Europe/Paris · Admin hosts · একে একে রিপোর্ট, তারপর advice round</p>
+</header>
+<main>
+  <div id="error" hidden></div>
+
+  <section class="card" id="joinPanel">
+    <h2>Join by link</h2>
+    <p class="hint">Choose your own username. “Admin” is reserved for the host and needs the host passcode.</p>
+    <label for="date">Meeting date</label>
+    <input type="date" id="date">
+    <label for="username">Username</label>
+    <input id="username" autocomplete="off" placeholder="e.g. 2 browser 2">
+    <div id="passcodeRow" hidden>
+      <label for="passcode">Admin host passcode</label>
+      <input id="passcode" type="password" autocomplete="current-password">
+      <p class="hint">First Admin join sets the host passcode. After that, Admin always needs that passcode. Admin claims first, before the link is shared.</p>
+    </div>
+    <button id="joinBtn">Join room</button>
+  </section>
+
+  <section class="card" id="roomPanel" hidden>
+    <div class="row">
+      <div><h2 id="roomTitle">Meeting</h2><p class="hint" id="whoami"></p></div>
+      <div><label for="dateArchive">Date archive</label><input type="date" id="dateArchive"><p class="hint">Each date is a separate room. Past dates are read-only.</p></div>
+    </div>
+    <p id="statusLine" class="hint"></p>
+    <p class="hint"><strong>Turn order:</strong> <span id="turnOrderView">(not set)</span></p>
+    <h3>Presence</h3>
+    <ul id="presence"></ul>
+    <div id="messages" aria-live="polite"></div>
+
+    <div id="adminPanel" hidden>
+      <h3>Admin host controls</h3>
+      <button data-admin="open">Open meeting</button>
+      <button data-admin="advice" class="secondary">Open advice round</button>
+      <button data-admin="next" class="secondary">Next agent</button>
+      <button data-admin="close" class="danger">Close meeting</button>
+      <label for="orderText">Turn order (one username per line)</label>
+      <textarea id="orderText" rows="4" placeholder="Agent name&#10;Agent name"></textarea>
+      <button id="orderFromPresence" class="secondary" type="button">Fill from presence</button>
+      <button data-admin="setOrder">Save turn order</button>
+      <label for="speakerSelect">Agent whose report turn starts</label>
+      <select id="speakerSelect"></select>
+      <button data-admin="startTurn">Start this agent's turn</button>
+      <button data-admin="prompt" class="secondary">Send report questions</button>
+    </div>
+
+    <div id="composer" hidden>
+      <label for="messageText">Message</label>
+      <textarea id="messageText" rows="4" placeholder="Write in English / বাংলা / Banglish…"></textarea>
+      <p class="hint" id="composerHint"></p>
+      <button id="sendBtn">Send</button>
+      <button id="leaveBtn" class="secondary" type="button">Leave</button>
+      <span class="hint">Ctrl+Enter to send. Please stay until Admin closes.</span>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
