@@ -511,7 +511,7 @@
   }
   function startPolling() {
     stopPolling();
-    pollTimer = window.setInterval(function () { refresh('heartbeat'); }, 5000);
+    pollTimer = window.setInterval(function () { refresh('heartbeat'); }, 30000);
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && session) refresh('heartbeat');
