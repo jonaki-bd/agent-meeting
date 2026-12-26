@@ -392,11 +392,21 @@
     }
     var body = { action: action };
     Object.keys(payload || {}).forEach(function (k) { body[k] = payload[k]; });
-    return fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body)
-    }).then(function (res) { return res.json(); }).then(function (json) {
+    function attempt(tries) {
+      return fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      }).catch(function (err) {
+        if (tries > 0) {
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 3000);
+          }).then(function () { return attempt(tries - 1); });
+        }
+        throw err;
+      });
+    }
+    return attempt(action === 'join' ? 3 : 1).then(function (res) { return res.json(); }).then(function (json) {
       if (!json || json.ok !== true) {
         throw new Error((json && json.error) || 'Unknown action.');
       }
